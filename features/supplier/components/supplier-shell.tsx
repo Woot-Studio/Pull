@@ -65,12 +65,18 @@ export function SupplierShell({
   const moreActive = moreItems.some((item) => isActive(item.href));
 
   useEffect(() => {
+    if (!moreOpen) return;
+    const previousOverflow = document.body.style.overflow;
     function close(event: KeyboardEvent) {
       if (event.key === "Escape") setMoreOpen(false);
     }
+    document.body.style.overflow = "hidden";
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, []);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", close);
+    };
+  }, [moreOpen]);
 
   return (
     <div className="min-h-screen bg-[#f6f8f5] font-[family-name:var(--font-worker-sans)] text-[#0c261c]">
@@ -102,7 +108,7 @@ export function SupplierShell({
             })}
           </nav>
 
-          <a href="https://web.whatsapp.com/send?text=Halo%20CS%20Pull%2C%20saya%20membutuhkan%20bantuan%20untuk%20akun%20supplier." target="_blank" rel="noreferrer" className="mt-4 flex min-h-11 items-center gap-3 border-t border-white/10 px-3 pt-4 text-xs font-bold text-white/80 hover:text-white">
+          <a href="https://wa.me/?text=Halo%20CS%20Pull%2C%20saya%20membutuhkan%20bantuan%20untuk%20akun%20supplier." target="_blank" rel="noreferrer" className="mt-4 flex min-h-11 items-center gap-3 border-t border-white/10 px-3 pt-4 text-xs font-bold text-white/80 hover:text-white">
             <CircleHelp className="h-4 w-4" /> Bantuan
           </a>
         </div>

@@ -22,6 +22,8 @@ type ProfileMenuProps = {
   activityHref?: string;
   activityLabel?: string;
   completionLabel?: string;
+  verificationLevel?: number;
+  whatsappVerified?: boolean;
 };
 
 function SignOutButton() {
@@ -48,6 +50,8 @@ export function ProfileMenu({
   activityHref = "/dashboard/activity",
   activityLabel = "Aktivitas",
   completionLabel = "profil bisnis",
+  verificationLevel = 0,
+  whatsappVerified = false,
 }: ProfileMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -85,7 +89,6 @@ export function ProfileMenu({
       >
         <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#08783d] text-base font-medium text-white">
           {initials}
-          <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#df3443]" aria-label="3 notifikasi baru" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-extrabold leading-tight text-[#111b17]">
@@ -113,13 +116,15 @@ export function ProfileMenu({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-extrabold text-[#111b17]">{ownerName}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">
-                <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-[#f0f7f2] px-2 py-1 text-[9px] font-semibold text-[#315c45]">
-                  <ShieldCheck className="h-3 w-3 shrink-0" />
-                  <span className="truncate">WhatsApp terverifikasi</span>
-                </span>
-                <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-[#f3f5f4] px-2 py-1 text-[9px] font-semibold text-[#687770]">
+                {whatsappVerified ? (
+                  <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-[#f0f7f2] px-2 py-1 text-[10px] font-semibold text-[#315c45]">
+                    <ShieldCheck className="h-3 w-3 shrink-0" />
+                    <span className="truncate">WhatsApp terverifikasi</span>
+                  </span>
+                ) : null}
+                <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-[#f3f5f4] px-2 py-1 text-[10px] font-semibold text-[#52645c]">
                   <BadgeCheck className="h-3 w-3 shrink-0" />
-                  <span className="truncate">NIB perlu dicek</span>
+                  <span className="truncate">Verifikasi level {verificationLevel}/2</span>
                 </span>
               </div>
             </div>

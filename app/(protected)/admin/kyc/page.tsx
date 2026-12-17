@@ -62,6 +62,8 @@ function ReviewForms({ submission, status, page }: Readonly<{
   status: string;
   page: number;
 }>) {
+  const canApprove = submission.documentCheck === "verified";
+
   return (
     <div className="grid gap-3 lg:grid-cols-2">
       <form action={reviewKycAction} className="rounded-2xl border border-[#cce2d5] bg-[#f4fbf7] p-4">
@@ -71,9 +73,9 @@ function ReviewForms({ submission, status, page }: Readonly<{
         <input type="hidden" name="returnPage" value={page} />
         <label className="grid gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#477563]">
           Catatan persetujuan (opsional)
-          <textarea name="note" maxLength={500} rows={2} className="resize-none rounded-xl border border-[#c7ddd0] bg-white p-3 text-xs font-medium normal-case tracking-normal outline-none focus:border-[#25875c]" />
+          <textarea name="note" disabled={!canApprove} maxLength={500} rows={2} className="resize-none rounded-xl border border-[#c7ddd0] bg-white p-3 text-base font-medium normal-case tracking-normal outline-none focus:border-[#25875c] disabled:cursor-not-allowed disabled:bg-[#eef4f0] sm:text-xs" />
         </label>
-        <button type="submit" className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0b7449] px-4 text-[10px] font-extrabold text-white">
+        <button type="submit" disabled={!canApprove} className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#0b7449] px-4 text-[10px] font-extrabold text-white disabled:cursor-not-allowed disabled:opacity-45">
           <BadgeCheck className="h-4 w-4" /> Setujui & tandai terverifikasi
         </button>
       </form>
@@ -84,7 +86,7 @@ function ReviewForms({ submission, status, page }: Readonly<{
         <input type="hidden" name="returnPage" value={page} />
         <label className="grid gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#90565b]">
           Alasan penolakan
-          <textarea name="note" required maxLength={500} rows={2} className="resize-none rounded-xl border border-[#e4c5c8] bg-white p-3 text-xs font-medium normal-case tracking-normal outline-none focus:border-[#ba6269]" />
+          <textarea name="note" required maxLength={500} rows={2} className="resize-none rounded-xl border border-[#e4c5c8] bg-white p-3 text-base font-medium normal-case tracking-normal outline-none focus:border-[#ba6269] sm:text-xs" />
         </label>
         <button type="submit" className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#dcaeb2] bg-white px-4 text-[10px] font-extrabold text-[#a63c46]">
           <FileWarning className="h-4 w-4" /> Tolak pengajuan
@@ -152,7 +154,7 @@ export default async function AdminKycPage({
         <form method="get" className="mt-5 flex flex-col gap-3 rounded-[20px] border border-[#dce6e0] bg-white p-4 sm:flex-row sm:items-end">
           <label className="grid flex-1 gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#688078]">
             Status pengajuan
-            <select name="status" defaultValue={filters.status} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal outline-none focus:border-[#25875c]">
+            <select name="status" defaultValue={filters.status} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal outline-none focus:border-[#25875c] sm:text-xs">
               <option value="pending">Menunggu review</option>
               <option value="approved">Disetujui</option>
               <option value="rejected">Ditolak</option>
@@ -214,8 +216,8 @@ export default async function AdminKycPage({
         <div className="mt-5 flex items-center justify-between gap-4">
           <p className="text-[10px] font-bold text-[#73847d]">Halaman {Math.min(data.page, totalPages)} dari {totalPages}</p>
           <div className="flex gap-2">
-            <Link aria-disabled={data.page <= 1} href={pageHref(Math.max(1, data.page - 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Sebelumnya</Link>
-            <Link aria-disabled={data.page >= totalPages} href={pageHref(Math.min(totalPages, data.page + 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page >= totalPages ? "pointer-events-none opacity-40" : ""}`}>Berikutnya</Link>
+            <Link aria-disabled={data.page <= 1} tabIndex={data.page <= 1 ? -1 : undefined} href={pageHref(Math.max(1, data.page - 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Sebelumnya</Link>
+            <Link aria-disabled={data.page >= totalPages} tabIndex={data.page >= totalPages ? -1 : undefined} href={pageHref(Math.min(totalPages, data.page + 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page >= totalPages ? "pointer-events-none opacity-40" : ""}`}>Berikutnya</Link>
           </div>
         </div>
       </main>

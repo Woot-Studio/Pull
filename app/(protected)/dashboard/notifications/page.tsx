@@ -26,6 +26,8 @@ export default async function UmkmNotificationsRoute({
       ownerName={dashboardUser.ownerName}
       businessName={dashboardUser.businessName}
       profileCompletion={dashboardUser.profileCompletion}
+      verificationLevel={dashboardUser.verificationLevel}
+      whatsappVerified={dashboardUser.whatsappVerified}
       notifications={notificationResult.notifications}
       status={notificationResult.status}
       result={result}

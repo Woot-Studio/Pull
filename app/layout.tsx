@@ -13,24 +13,28 @@ const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
   weight: ["300", "400", "700"],
-  preload: false,
+  display: "swap",
+  preload: true,
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  display: "swap",
   preload: false,
 });
 
 const manrope = Manrope({
   variable: "--font-worker-sans",
   subsets: ["latin"],
+  display: "swap",
   preload: false,
 });
 
 const bricolageGrotesque = Bricolage_Grotesque({
   variable: "--font-worker-display",
   subsets: ["latin"],
+  display: "swap",
   preload: false,
 });
 

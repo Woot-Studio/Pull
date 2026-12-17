@@ -1,5 +1,3 @@
-"use client";
-
 import {
   Bell,
   BellRing,
@@ -37,6 +35,7 @@ function formatDate(value: string, includeTime = false) {
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
+    timeZone: "Asia/Jakarta",
     year: "numeric",
     ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   }).format(date);
@@ -89,6 +88,8 @@ export function UmkmNotificationsPage({
   ownerName,
   businessName,
   profileCompletion,
+  verificationLevel,
+  whatsappVerified,
   notifications,
   status,
   result,
@@ -96,6 +97,8 @@ export function UmkmNotificationsPage({
   ownerName: string;
   businessName: string;
   profileCompletion: number;
+  verificationLevel?: number;
+  whatsappVerified?: boolean;
   notifications: UmkmNotification[];
   status: UmkmNotificationStatus;
   result?: string;
@@ -107,6 +110,8 @@ export function UmkmNotificationsPage({
       ownerName={ownerName}
       businessName={businessName}
       profileCompletion={profileCompletion}
+      verificationLevel={verificationLevel}
+      whatsappVerified={whatsappVerified}
     >
       <ActionNotice result={result} />
 

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import PullMap from "@/features/dashboard/components/pull-map";
 import type { WorkerJob } from "./types";
@@ -45,7 +46,7 @@ export function WorkerJobMap({ jobs, radiusKm }: { jobs: WorkerJob[]; radiusKm: 
         </div>
         <button type="button" onClick={() => setFocusRequest((value) => value + 1)} className="shrink-0 rounded-xl border border-[#bddac7] px-3 py-2 text-[9px] font-extrabold text-[#08783f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#08783f]">Fokus lokasi</button>
       </header>
-      <div className="min-h-[520px]">
+      <div className="min-h-[340px] sm:min-h-[460px] lg:min-h-[520px]">
         <PullMap
           items={items}
           radius={radiusKm}
@@ -56,7 +57,7 @@ export function WorkerJobMap({ jobs, radiusKm }: { jobs: WorkerJob[]; radiusKm: 
       {selectedJob ? (
         <div className="flex flex-col gap-3 border-t border-[#e2ebe5] bg-[#fbfdfc] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div><p className="text-xs font-extrabold text-[#244d38]">{selectedJob.title}</p><p className="mt-1 text-[9px] font-semibold text-[#71857a]">{selectedJob.ownerName || "UMKM Pull"} · {selectedJob.district || "Wilayah belum diisi"}</p></div>
-          <a href={`/worker/jobs?view=list&q=${encodeURIComponent(selectedJob.title)}`} className="inline-flex h-9 items-center justify-center rounded-xl border border-[#bddac7] px-3 text-[9px] font-extrabold text-[#08783f]">Buka di daftar</a>
+          <Link href={`/worker/jobs?view=list&q=${encodeURIComponent(selectedJob.title)}`} className="inline-flex h-9 items-center justify-center rounded-xl border border-[#bddac7] px-3 text-[9px] font-extrabold text-[#08783f]">Buka di daftar</Link>
         </div>
       ) : null}
     </section>

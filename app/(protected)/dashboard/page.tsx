@@ -12,39 +12,8 @@ import {
   UsersRound,
 } from "lucide-react";
 import { UmkmDashboardShell } from "@/features/dashboard/components/umkm-dashboard-shell";
-import { getDashboardData } from "@/features/dashboard/data/get-dashboard-data";
 import { getUmkmDashboardData } from "@/features/dashboard/data/get-role-dashboard-data";
-
-function readMetadataString(
-  metadata: Record<string, unknown>,
-  key: string,
-  fallback = "",
-) {
-  const value = metadata[key];
-  return typeof value === "string" && value.trim() ? value : fallback;
-}
-
-function readProfileCompletion(metadata: Record<string, unknown>) {
-  const value = metadata.profile_completion;
-
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return Math.min(100, Math.max(0, Math.round(value)));
-  }
-
-  if (typeof value === "string") {
-    const parsed = Number.parseInt(value, 10);
-    if (Number.isFinite(parsed)) return Math.min(100, Math.max(0, parsed));
-  }
-
-  const completedFields = [
-    metadata.display_name ?? metadata.full_name,
-    metadata.business_name,
-    metadata.headline,
-    metadata.phone,
-  ].filter((field) => typeof field === "string" && field.trim()).length;
-
-  return completedFields * 25;
-}
+import { resolveUmkmDashboardUser } from "@/features/dashboard/data/resolve-umkm-dashboard-user";
 
 function activityIcon(icon: string) {
   if (icon === "briefcase") return BriefcaseBusiness;
@@ -54,17 +23,15 @@ function activityIcon(icon: string) {
 }
 
 export default async function DashboardPage() {
-  const { user } = await getDashboardData(["umkm"]);
-  const dashboard = await getUmkmDashboardData(user.id);
-  const metadata = user.user_metadata ?? {};
-
-  const savedOwnerName =
-    readMetadataString(metadata, "display_name") ||
-    readMetadataString(metadata, "full_name");
-  const ownerName = savedOwnerName || "Pemilik UMKM";
-  const businessName =
-    readMetadataString(metadata, "business_name") || "UMKM Pull";
-  const profileCompletion = readProfileCompletion(metadata);
+  const {
+    businessName,
+    ownerName,
+    profileCompletion,
+    userId,
+    verificationLevel,
+    whatsappVerified,
+  } = await resolveUmkmDashboardUser();
+  const dashboard = await getUmkmDashboardData(userId);
   const firstName = ownerName.split(" ")[0];
   const overviewStats = [
     {
@@ -91,7 +58,13 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <UmkmDashboardShell ownerName={ownerName} businessName={businessName} profileCompletion={profileCompletion}>
+    <UmkmDashboardShell
+      ownerName={ownerName}
+      businessName={businessName}
+      profileCompletion={profileCompletion}
+      verificationLevel={verificationLevel}
+      whatsappVerified={whatsappVerified}
+    >
       <section
         id="ringkasan"
         className="relative z-20 mb-5 overflow-hidden rounded-[20px] border border-[#dfeae2] bg-[#fffefa] shadow-[0_8px_30px_rgba(18,59,48,.035)] sm:min-h-[260px]"

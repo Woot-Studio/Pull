@@ -2,6 +2,7 @@
 @import "../features/worker-dashboard/worker-dashboard.css";
 
 :root {
+  color-scheme: light;
   --color-primary-50: #eaf4ef;
   --color-primary-100: #d2e8df;
   --color-primary-200: #a9d1c1;
@@ -275,24 +276,6 @@
   --text-body: var(--typography-body-size);
   --text-body--line-height: var(--typography-body-line-height);
   --text-body--font-weight: var(--font-weight-body);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #07110e;
-    --color-surface: #0d1d17;
-    --color-surface-muted: #123326;
-    --color-surface-inverse: #07110e;
-    --color-foreground: #f7fbf8;
-    --color-text-primary: var(--color-foreground);
-    --color-text-secondary: #c8d8cf;
-    --color-text-muted: #91a79d;
-    --color-text-inverse: #f7fbf8;
-    --color-border: #214d3d;
-    --color-border-muted: #17362b;
-    --background: var(--color-background);
-    --foreground: var(--color-foreground);
-  }
 }
 
 body {
@@ -1061,14 +1044,27 @@ button.form-link:disabled {
   }
 }
 
-.success-scale {
-  animation: success-scale 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+@media (prefers-reduced-motion: no-preference) {
+  .success-scale {
+    animation: success-scale 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .success-fade-up {
+    animation: success-fade-up 360ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
+  }
+
+  .success-fade {
+    animation: success-fade-up 280ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+  }
 }
 
-.success-fade-up {
-  animation: success-fade-up 360ms cubic-bezier(0.16, 1, 0.3, 1) 80ms both;
-}
-
-.success-fade {
-  animation: success-fade-up 280ms cubic-bezier(0.16, 1, 0.3, 1) 160ms both;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

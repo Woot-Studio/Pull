@@ -1,6 +1,6 @@
 import { SupplierShell } from "@/features/supplier/components/supplier-shell";
 import { getSupplierProfile } from "@/features/supplier/profile";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 
 export default async function SupplierLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { user } = await requireRole(["supplier"]);

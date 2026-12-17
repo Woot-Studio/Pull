@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BadgePercent, Package, Save } from "lucide-react";
 import { upsertSupplierProductAction } from "@/features/supplier/actions";
 import { getSupplierWorkspace } from "@/features/supplier/data";
@@ -60,7 +61,7 @@ export default async function SupplierProductsPage({ searchParams }: { searchPar
   return (
     <>
       <ActionNotice result={params.result} />
-      {!verified ? <p className="mb-5 rounded-xl border border-[#efd8ad] bg-[#fff8e9] px-4 py-3 text-xs font-bold text-[#76581c]">Katalog bahan baku tetap dapat dikelola. Verifikasi KYC diperlukan untuk memproses pesanan. <a href="/supplier/store" className="font-extrabold text-[#087447] underline">Buka verifikasi</a>.</p> : null}
+      {!verified ? <p className="mb-5 rounded-xl border border-[#efd8ad] bg-[#fff8e9] px-4 py-3 text-xs font-bold text-[#76581c]">Katalog bahan baku tetap dapat dikelola. Verifikasi KYC diperlukan untuk memproses pesanan. <Link href="/supplier/store" className="font-extrabold text-[#087447] underline">Buka verifikasi</Link>.</p> : null}
       <section className={`${cardClass} p-5 sm:p-7`}>
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex items-start gap-3">

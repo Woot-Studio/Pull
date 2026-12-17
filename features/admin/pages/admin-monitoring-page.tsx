@@ -164,7 +164,7 @@ export function AdminMonitoringPage({
           <select
             name="range"
             defaultValue={String(filters.days)}
-            className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal text-[#203c32] outline-none focus:border-[#25875c]"
+            className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal text-[#203c32] outline-none focus:border-[#25875c] sm:text-xs"
           >
             <option value="7">7 hari terakhir</option>
             <option value="30">30 hari terakhir</option>
@@ -175,7 +175,7 @@ export function AdminMonitoringPage({
           <select
             name="role"
             defaultValue={filters.role ?? ""}
-            className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal text-[#203c32] outline-none focus:border-[#25875c]"
+            className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal text-[#203c32] outline-none focus:border-[#25875c] sm:text-xs"
           >
             <option value="">Semua role</option>
             {APP_ROLES.map((role) => (

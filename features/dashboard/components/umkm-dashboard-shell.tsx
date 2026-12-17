@@ -17,7 +17,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { ProfileMenu } from "@/app/(protected)/dashboard/profile-menu";
 
 const SIDEBAR_ITEMS = [
@@ -93,11 +93,15 @@ function MobileBrand() {
 export function UmkmDashboardShell({
   ownerName,
   profileCompletion,
+  verificationLevel,
+  whatsappVerified,
   children,
 }: {
   ownerName: string;
   businessName: string;
   profileCompletion: number;
+  verificationLevel?: number;
+  whatsappVerified?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -150,11 +154,14 @@ export function UmkmDashboardShell({
         };
 
   useEffect(() => {
-    if (!isHelpOpen) return;
+    if (!isHelpOpen && !isMobileMenuOpen) return;
 
     const previousOverflow = document.body.style.overflow;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsHelpOpen(false);
+      if (event.key === "Escape") {
+        setIsHelpOpen(false);
+        setIsMobileMenuOpen(false);
+      }
     };
 
     document.body.style.overflow = "hidden";
@@ -164,7 +171,7 @@ export function UmkmDashboardShell({
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", closeOnEscape);
     };
-  }, [isHelpOpen]);
+  }, [isHelpOpen, isMobileMenuOpen]);
 
   return (
     <div className="min-h-screen bg-[#f6f8f5] font-[family-name:var(--font-worker-sans)] text-[#0c261c]">
@@ -226,7 +233,13 @@ export function UmkmDashboardShell({
             </div>
           </div>
           <div className="hidden md:block">
-            <ProfileMenu initials={initials} ownerName={ownerName} profileCompletion={profileCompletion} />
+            <ProfileMenu
+              initials={initials}
+              ownerName={ownerName}
+              profileCompletion={profileCompletion}
+              verificationLevel={verificationLevel}
+              whatsappVerified={whatsappVerified}
+            />
           </div>
         </header>
 
@@ -306,7 +319,7 @@ export function UmkmDashboardShell({
                 type="button"
                 onClick={() => setIsHelpOpen(false)}
                 aria-label="Tutup pusat bantuan"
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#dce7e1] text-[#315b4c] transition-colors hover:bg-[#f0f7f3]"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#dce7e1] text-[#315b4c] transition-colors hover:bg-[#f0f7f3]"
               >
                 <X className="h-[17px] w-[17px]" />
               </button>
@@ -323,12 +336,12 @@ export function UmkmDashboardShell({
               </div>
 
               <a
-                href="https://web.whatsapp.com/send?text=Halo%20CS%20Pull%2C%20saya%20membutuhkan%20bantuan%20untuk%20akun%20UMKM."
+                href="https://wa.me/?text=Halo%20CS%20Pull%2C%20saya%20membutuhkan%20bantuan%20untuk%20akun%20UMKM."
                 target="_blank"
                 rel="noreferrer"
                 className="mt-5 flex h-14 w-full items-center justify-center gap-3 rounded-[14px] bg-[#07843f] px-4 text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(7,132,63,.18)] transition hover:bg-[#066f36]"
               >
-                <FaWhatsapp className="h-[27px] w-[27px]" />
+                <WhatsAppIcon className="h-[27px] w-[27px]" />
                 Hubungi CS via WhatsApp
               </a>
               <p className="mt-4 flex items-center justify-center gap-2 text-[11px] font-medium text-[#7b8490]">

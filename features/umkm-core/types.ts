@@ -2,6 +2,8 @@ export type DashboardIdentity = {
   businessName: string;
   ownerName: string;
   profileCompletion: number;
+  verificationLevel?: number;
+  whatsappVerified?: boolean;
 };
 
 export type ProtectedLoadResult<T> = {
