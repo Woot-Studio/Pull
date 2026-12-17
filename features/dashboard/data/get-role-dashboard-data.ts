@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type RoleActivityItem = {
   id: string;
-  category: "Akun" | "Keamanan" | "Lamaran" | "Lowongan" | "Penawaran" | "Profil";
+  category: "Akun" | "Keamanan" | "Lamaran" | "Lowongan" | "Penawaran" | "Pool" | "Profil";
   title: string;
   detail: string;
   time: string;
@@ -21,25 +21,6 @@ export type UmkmDashboardData = {
   activeJobs: number;
   totalApplications: number;
   pendingApplications: number;
-  activities: RoleActivityItem[];
-};
-
-export type WorkerApplicationItem = {
-  id: string;
-  company: string;
-  role: string;
-  time: string;
-  appliedDate: string;
-  status: string;
-  location: string;
-};
-
-export type WorkerDashboardData = {
-  totalApplications: number;
-  activeApplicationCount: number;
-  waitingApplicationCount: number;
-  acceptedApplicationCount: number;
-  applications: Record<"Dilamar" | "Ditinjau" | "Interview" | "Diterima" | "Selesai" | "Ditolak", WorkerApplicationItem[]>;
   activities: RoleActivityItem[];
 };
 
@@ -66,6 +47,9 @@ function activityPresentation(eventType: string, category: string) {
   }
   if (eventType.startsWith("application.") || eventType === "work.confirmed" || eventType === "rating.submitted") {
     return { category: "Lamaran" as const, icon: "briefcase" as const, tone: "brand" as const };
+  }
+  if (eventType.startsWith("pool.")) {
+    return { category: "Pool" as const, icon: "badge" as const, tone: "brand" as const };
   }
   if (eventType.startsWith("supplier.")) {
     return { category: "Penawaran" as const, icon: "badge" as const, tone: "brand" as const };
@@ -134,59 +118,4 @@ export async function getUmkmDashboardData(userId: string): Promise<UmkmDashboar
     pendingApplications: applications.filter((application) => application.status === "submitted").length,
     activities,
   };
-}
-
-function applicationStage(status: string) {
-  if (status === "accepted") return "Diterima" as const;
-  if (status === "rejected" || status === "withdrawn") return "Ditolak" as const;
-  return "Dilamar" as const;
-}
-
-function emptyApplicationGroups(): WorkerDashboardData["applications"] {
-  return { Dilamar: [], Ditinjau: [], Interview: [], Diterima: [], Selesai: [], Ditolak: [] };
-}
-
-export async function getWorkerDashboardData(userId: string): Promise<WorkerDashboardData> {
-  const client = await createClient();
-  const [{ data, error }, activities] = await Promise.all([
-    client
-      .from("job_applications")
-      .select("id,status,created_at,job_postings(title)")
-      .eq("worker_id", userId)
-      .order("created_at", { ascending: false }),
-    getActivities(client, userId),
-  ]);
-
-  if (error) throw new Error(`Ringkasan lamaran belum dapat dimuat (${error.code}).`);
-
-  const rows = data ?? [];
-  const grouped = emptyApplicationGroups();
-
-  for (const row of rows) {
-    const relation = Array.isArray(row.job_postings) ? row.job_postings[0] : row.job_postings;
-    const stage = applicationStage(row.status);
-    grouped[stage].push({
-      id: row.id,
-      company: "UMKM Pull",
-      role: relation?.title ?? "Lowongan Pull",
-      time: formatTime(row.created_at),
-      appliedDate: formatTime(row.created_at),
-      status: row.status === "accepted" ? "Diterima" : row.status === "rejected" ? "Ditolak" : row.status === "withdrawn" ? "Ditarik" : "Lamaran terkirim",
-      location: "Lokasi sesuai lowongan",
-    });
-  }
-
-  return {
-    totalApplications: rows.length,
-    activeApplicationCount: rows.filter((row) => row.status === "submitted" || row.status === "accepted").length,
-    waitingApplicationCount: rows.filter((row) => row.status === "submitted").length,
-    acceptedApplicationCount: rows.filter((row) => row.status === "accepted").length,
-    applications: grouped,
-    activities,
-  };
-}
-
-export async function getSupplierActivities(userId: string) {
-  const client = await createClient();
-  return getActivities(client, userId, 8);
 }

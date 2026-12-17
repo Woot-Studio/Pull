@@ -21,7 +21,7 @@ export function LegalDocument({ title, effectiveDate, summary, sections }: Legal
       <article className="mx-auto flex w-full max-w-3xl flex-col gap-8">
         <Link
           href="/register"
-          className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-[#36544a] transition-colors hover:text-[#10231d]"
+          className="inline-flex min-h-10 w-fit items-center gap-2 text-sm font-semibold text-[#36544a] transition-colors hover:text-[#10231d]"
         >
           <ArrowLeft className="h-4 w-4" />
           Kembali

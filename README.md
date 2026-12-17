@@ -193,7 +193,7 @@ flowchart LR
 | Tests | Node test runner, Playwright, `pg` | Unit tests, database integration tests and end-to-end tests on an isolated local Supabase stack |
 | CI/CD | GitHub Actions, CodeQL, Dependabot, Vercel | Lint, typecheck, unit tests, build, rendering check, database tests and e2e |
 
-The design system lives in `app/globals.css` and `tailwind.config.ts`. The app loads Lato, Manrope, Bricolage Grotesque, and Geist Mono through `next/font` and exposes them as CSS variables. Semantic surface, text, border, and status tokens are defined alongside the brand palette. New components should use them; many existing components still use literal Tailwind colours and are being migrated gradually.
+The design system lives in `app/globals.css` and `features/worker-dashboard/worker-dashboard.css` using Tailwind CSS v4 `@theme` tokens. The app loads Lato, Manrope, Bricolage Grotesque, and Geist Mono through `next/font` and exposes them as CSS variables. Semantic surface, text, border, and status tokens are defined alongside the brand palette. New components should use them; many existing components still use literal Tailwind colours and are being migrated gradually.
 
 ## Repository structure
 

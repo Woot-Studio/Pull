@@ -1,44 +1,43 @@
-import { getDashboardData } from "./get-dashboard-data";
+import { requireRole } from "@/lib/auth/access";
 
 function readMetadataString(
   metadata: Record<string, unknown>,
   key: string,
-  fallback: string,
 ) {
   const value = metadata[key];
-  return typeof value === "string" && value.trim() ? value : fallback;
-}
-
-function readProfileCompletion(metadata: Record<string, unknown>) {
-  const value = metadata.profile_completion;
-
-  if (typeof value === "number" && Number.isFinite(value)) {
-    return Math.min(100, Math.max(0, Math.round(value)));
-  }
-
-  if (typeof value === "string") {
-    const parsed = Number.parseInt(value, 10);
-    if (Number.isFinite(parsed)) return Math.min(100, Math.max(0, parsed));
-  }
-
-  const completedFields = [
-    metadata.display_name ?? metadata.full_name,
-    metadata.business_name,
-    metadata.headline,
-    metadata.phone,
-  ].filter((field) => typeof field === "string" && field.trim()).length;
-
-  return completedFields * 25;
+  return typeof value === "string" && value.trim() ? value.trim() : null;
 }
 
 export async function resolveUmkmDashboardUser() {
-  const { user } = await getDashboardData(["umkm"]);
+  const { profile, user } = await requireRole(["umkm"]);
   const metadata = user.user_metadata ?? {};
+
+  const ownerName =
+    profile?.displayName ??
+    readMetadataString(metadata, "display_name") ??
+    readMetadataString(metadata, "full_name") ??
+    "Pemilik UMKM";
+  const businessName =
+    profile?.businessName ??
+    readMetadataString(metadata, "business_name") ??
+    "UMKM Pull";
+  const headline =
+    profile?.headline ??
+    readMetadataString(metadata, "headline");
+  const phone =
+    profile?.phone ??
+    readMetadataString(metadata, "phone");
+
+  const completedFields = [ownerName !== "Pemilik UMKM" ? ownerName : null, profile?.businessName ?? readMetadataString(metadata, "business_name"), headline, phone].filter(
+    (field) => typeof field === "string" && field.trim().length > 0,
+  ).length;
 
   return {
     userId: user.id,
-    ownerName: readMetadataString(metadata, "display_name", "Pemilik UMKM"),
-    businessName: readMetadataString(metadata, "business_name", "UMKM Pull"),
-    profileCompletion: readProfileCompletion(metadata),
+    ownerName,
+    businessName,
+    profileCompletion: completedFields * 25,
+    verificationLevel: profile?.verificationLevel ?? 0,
+    whatsappVerified: Boolean(profile?.whatsappVerifiedAt),
   };
 }
