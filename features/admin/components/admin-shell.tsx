@@ -27,12 +27,16 @@ export function AdminShell({
   children: React.ReactNode;
 }>) {
   const pageContext = activePath === "/admin/impact"
-    ? { eyebrow: "Challenge 2", title: "Smart Impact Dashboard" }
-    : activePath === "/admin/kyc"
-      ? { eyebrow: "Trust & Safety", title: "Review KYC" }
-      : activePath === "/admin/metrics"
-        ? { eyebrow: "Proposal KPI", title: "Metrik Inti Platform" }
-        : { eyebrow: "Challenge 1", title: "Pusat Monitoring Platform" };
+    ? { eyebrow: "Analisis Dampak", title: "Smart Impact Dashboard" }
+    : activePath === "/admin/users"
+      ? { eyebrow: "Manajemen Akses", title: "Akun & Moderasi Pengguna" }
+      : activePath === "/admin/kyc"
+        ? { eyebrow: "Trust & Safety", title: "Review KYC" }
+        : activePath === "/admin/metrics"
+          ? { eyebrow: "Proposal KPI", title: "Metrik Inti Platform" }
+          : activePath === "/admin/activity"
+            ? { eyebrow: "Audit Trail", title: "Log Aktivitas Platform" }
+            : { eyebrow: "Operasional Platform", title: "Pusat Monitoring Platform" };
 
   return (
     <div className="min-h-screen bg-[#f4f7f5] text-[#10231d]">

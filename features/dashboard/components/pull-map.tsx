@@ -15,13 +15,12 @@ type PullMapProps = {
   radius: number;
   focusRequest: number;
   onSelectItem: (id: string) => void;
-  loadingLabel?: string;
 };
 
 const PullMapInner = dynamic(() => import("./pull-map-inner"), {
   ssr: false,
   loading: () => (
-    <div className="grid min-h-[620px] place-items-center bg-pull-50 text-[11px] font-extrabold text-pull-500">
+    <div className="grid min-h-[340px] sm:min-h-[460px] lg:min-h-[520px] place-items-center bg-pull-50 text-[11px] font-extrabold text-pull-500">
       Memuat peta Solo Raya…
     </div>
   ),

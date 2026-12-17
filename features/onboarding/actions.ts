@@ -54,6 +54,18 @@ function profileError(profile: ProfileDraft) {
   if (profile.role === "umkm" && (!profile.displayName || !profile.businessName || !profile.headline || !profile.phone)) {
     return "Nama lengkap, nama usaha, kategori, dan nomor WhatsApp wajib diisi.";
   }
+  if (
+    profile.displayName.length > 120 ||
+    profile.businessName.length > 120 ||
+    profile.headline.length > 120 ||
+    profile.deliveryArea.length > 120
+  ) {
+    return "Panjang nama, kategori, atau area melebihi batas 120 karakter.";
+  }
+  const phoneDigits = profile.phone.replace(/\D/g, "");
+  if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+    return "Masukkan nomor WhatsApp atau telepon yang valid (8–15 digit).";
+  }
   return null;
 }
 
@@ -98,7 +110,7 @@ export async function saveProfileAction(
     businessName: role === "pekerja" ? displayName : submittedBusinessName,
     headline: readFormString(formData, "headline"),
     deliveryArea: readFormString(formData, "deliveryArea"),
-    phone: readFormString(formData, "phone"),
+    phone: readFormString(formData, "phone").slice(0, 24),
     skills: readFormStrings(formData, "skills"),
   };
   const validationError = profileError(profile);
@@ -106,6 +118,18 @@ export async function saveProfileAction(
 
   const { supabase, user } = await getCurrentUser();
   if (!user) redirect("/register");
+
+  const { data: existingProfile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle<{ role: string | null }>();
+  if (existingProfile?.role && existingProfile.role !== role) {
+    return {
+      status: "error",
+      message: "Peran akun sudah ditetapkan dan tidak dapat diubah ke peran lain.",
+    };
+  }
 
   const metadata = { ...(user.user_metadata ?? {}) };
   delete metadata.role;
@@ -123,7 +147,13 @@ export async function saveProfileAction(
     },
   });
 
-  if (error) return { status: "error", message: error.message };
+  if (error) {
+    console.error("onboarding profile save failed", { code: error.code, message: error.message });
+    return {
+      status: "error",
+      message: "Profil belum dapat disimpan. Periksa kembali data Anda lalu coba lagi.",
+    };
+  }
   redirect(`/onboarding/berhasil?role=${role}`);
 }
 

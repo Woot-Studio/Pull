@@ -25,8 +25,8 @@ export function DeleteAccountSection({ returnTo, status }: { returnTo: AccountRe
             name="confirmation"
             required
             autoComplete="off"
-            pattern={ACCOUNT_DELETION_CONFIRMATION}
-            className="h-11 rounded-xl border border-[#e3c2c8] bg-[#fffafa] px-3 text-xs font-semibold text-[#10231d] outline-none focus:border-[#c9707f] focus:ring-4 focus:ring-[#fbe3e7]"
+            pattern="[Hh][Aa][Pp][Uu][Ss]"
+            className="h-11 rounded-xl border border-[#e3c2c8] bg-[#fffafa] px-3 text-base font-semibold text-[#10231d] outline-none focus:border-[#c9707f] focus:ring-4 focus:ring-[#fbe3e7] sm:text-xs"
           />
         </label>
         <button className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#a72e43] px-5 text-xs font-extrabold text-white hover:bg-[#8f2537] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f1c3cb]">

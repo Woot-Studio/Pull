@@ -53,7 +53,7 @@ function RatingForm({ application }: { application: OwnedJobApplication }) {
         <input type="hidden" name="applicationId" value={application.id} />
         <label className="block text-[10px] font-extrabold text-[#59491f]">
           Rating
-          <select className="mt-1 h-10 w-full rounded-xl border border-[#decf9e] bg-white px-3 text-xs" name="score" required defaultValue="5">
+          <select className="mt-1 h-10 w-full rounded-xl border border-[#decf9e] bg-white px-3 text-base sm:text-xs" name="score" required defaultValue="5">
             {[5, 4, 3, 2, 1].map((score) => <option key={score} value={score}>{score} bintang</option>)}
           </select>
         </label>

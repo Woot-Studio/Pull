@@ -15,7 +15,7 @@ import {
   SectionHeading,
   StatusBadge,
 } from "@/features/supplier/components/supplier-ui";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 
 const KYC_LABELS: Record<string, string> = {
   not_submitted: "Belum diajukan",

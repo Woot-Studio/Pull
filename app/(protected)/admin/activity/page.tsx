@@ -109,24 +109,24 @@ export default async function AdminActivityPage({
             Aktor atau event
             <span className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#789087]" />
-              <input name="q" defaultValue={filters.query} placeholder="Cari log..." className="h-11 w-full rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] pl-10 pr-3 text-xs font-bold normal-case tracking-normal outline-none focus:border-[#25875c]" />
+              <input name="q" defaultValue={filters.query} placeholder="Cari log..." className="h-11 w-full rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] pl-10 pr-3 text-base font-bold normal-case tracking-normal outline-none focus:border-[#25875c] sm:text-xs" />
             </span>
           </label>
           <label className="grid gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#688078]">
             Periode
-            <select name="range" defaultValue={String(filters.days)} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal outline-none">
+            <select name="range" defaultValue={String(filters.days)} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal outline-none sm:text-xs">
               <option value="7">7 hari</option><option value="30">30 hari</option>
             </select>
           </label>
           <label className="grid gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#688078]">
             Role
-            <select name="role" defaultValue={filters.role ?? ""} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal outline-none">
+            <select name="role" defaultValue={filters.role ?? ""} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal outline-none sm:text-xs">
               <option value="">Semua role</option>{APP_ROLES.map((role) => <option key={role} value={role}>{roleLabel(role)}</option>)}
             </select>
           </label>
           <label className="grid gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#688078]">
             Hasil
-            <select name="status" defaultValue={filters.status ?? ""} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-xs font-extrabold normal-case tracking-normal outline-none">
+            <select name="status" defaultValue={filters.status ?? ""} className="h-11 rounded-xl border border-[#d7e3dc] bg-[#fbfdfc] px-3 text-base font-extrabold normal-case tracking-normal outline-none sm:text-xs">
               <option value="">Semua hasil</option><option value="success">Berhasil</option><option value="failed">Gagal</option><option value="denied">Ditolak</option>
             </select>
           </label>
@@ -162,8 +162,8 @@ export default async function AdminActivityPage({
         <div className="mt-5 flex items-center justify-between gap-4">
           <p className="text-[10px] font-bold text-[#73847d]">Halaman {Math.min(data.page, totalPages)} dari {totalPages}</p>
           <div className="flex gap-2">
-            <Link aria-disabled={data.page <= 1} href={pageHref(Math.max(1, data.page - 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Sebelumnya</Link>
-            <Link aria-disabled={data.page >= totalPages} href={pageHref(Math.min(totalPages, data.page + 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page >= totalPages ? "pointer-events-none opacity-40" : ""}`}>Berikutnya</Link>
+            <Link aria-disabled={data.page <= 1} tabIndex={data.page <= 1 ? -1 : undefined} href={pageHref(Math.max(1, data.page - 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page <= 1 ? "pointer-events-none opacity-40" : ""}`}>Sebelumnya</Link>
+            <Link aria-disabled={data.page >= totalPages} tabIndex={data.page >= totalPages ? -1 : undefined} href={pageHref(Math.min(totalPages, data.page + 1))} className={`inline-flex h-9 items-center rounded-xl border border-[#d2dfd8] bg-white px-4 text-[10px] font-extrabold text-[#315b4c] ${data.page >= totalPages ? "pointer-events-none opacity-40" : ""}`}>Berikutnya</Link>
           </div>
         </div>
       </main>

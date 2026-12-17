@@ -114,24 +114,28 @@ export function AuthSlideshow() {
         );
       })}
 
-      <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/70 bg-white/85 px-2.5 py-2 shadow-lg shadow-emerald-950/10 backdrop-blur-md">
+      <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full border border-white/70 bg-white/85 px-2 py-1 shadow-lg shadow-emerald-950/10 backdrop-blur-md">
         {slides.map((slide, index) => (
           <button
             key={slide.label}
             type="button"
             onClick={() => setShownSlides((current) => showSlide(current, index))}
-            className={`h-2 rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-300 ${
-              activeIndex === index ? "w-6 bg-[#145c46]" : "w-2 bg-[#b8cec2] hover:bg-[#6d9c82]"
-            }`}
+            className="flex h-8 min-w-7 items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#145c46]"
             aria-label={`Tampilkan ${slide.label}`}
             aria-current={activeIndex === index ? "true" : undefined}
-          />
+          >
+            <span
+              className={`h-2 rounded-full motion-safe:transition-[width,background-color] motion-safe:duration-300 ${
+                activeIndex === index ? "w-6 bg-[#145c46]" : "w-2 bg-[#b8cec2] hover:bg-[#6d9c82]"
+              }`}
+            />
+          </button>
         ))}
         <span className="mx-0.5 h-4 w-px bg-[#d7e4dc]" aria-hidden="true" />
         <button
           type="button"
           onClick={() => setPaused((current) => !current)}
-          className="grid h-7 w-7 place-items-center rounded-full text-[#145c46] transition-colors hover:bg-[#eaf4ee]"
+          className="grid h-8 w-8 place-items-center rounded-full text-[#145c46] transition-colors hover:bg-[#eaf4ee]"
           aria-label={paused ? "Putar slideshow" : "Jeda slideshow"}
         >
           {paused ? <Play className="h-3.5 w-3.5" fill="currentColor" /> : <Pause className="h-3.5 w-3.5" fill="currentColor" />}

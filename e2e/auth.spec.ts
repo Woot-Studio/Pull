@@ -109,6 +109,16 @@ test("register, confirm email, complete onboarding, log out and recover the acco
   await page.locator("form button").click();
   await expect(page).toHaveURL("/dashboard");
   await page.goto("/dashboard/settings");
+  await expect(page.getByRole("heading", { name: "Hapus akun" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.locator('[name="businessName"]').fill("Fixture Shop Updated");
+  await page.locator('[name="district"]').fill("Laweyan");
+  await page.getByRole("button", { name: /Simpan Perubahan/i }).click();
+  await expect(page.getByText("Perubahan pengaturan berhasil disimpan.")).toBeVisible();
+  await expect(page.locator('[name="businessName"]')).toHaveValue("Fixture Shop Updated");
+  await page.goto("/dashboard/settings/operations");
+  await page.getByRole("button", { name: /Simpan Preferensi/i }).click();
+  await expect(page.getByText("Perubahan pengaturan berhasil disimpan.")).toBeVisible();
   await page.getByRole("button", { name: /keluar/i }).last().click();
   await expect(page).toHaveURL("/");
   await page.goto("/dashboard");

@@ -4,7 +4,7 @@ import type { SupplierDataStatus } from "@/features/supplier/data";
 import type { SupplierOrderStatus } from "@/features/supplier/workspace";
 
 export const cardClass = "rounded-[18px] border border-[#dfeae2] bg-white shadow-[0_8px_28px_rgba(18,59,48,.035)]";
-export const inputClass = "h-11 w-full rounded-xl border border-[#d8e4dd] bg-[#fbfdfc] px-3 text-sm font-semibold text-[#163c2b] outline-none transition placeholder:text-[#91a39a] focus:border-[#78b994] focus:ring-4 focus:ring-[#e8f5ec]";
+export const inputClass = "h-11 w-full rounded-xl border border-[#d8e4dd] bg-[#fbfdfc] px-3 text-base font-semibold text-[#163c2b] outline-none transition placeholder:text-[#91a39a] focus:border-[#78b994] focus:ring-4 focus:ring-[#e8f5ec] sm:text-sm";
 export const textareaClass = `${inputClass} min-h-24 py-3`;
 export const primaryButtonClass = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#08783f] px-5 text-xs font-extrabold text-white shadow-[0_8px_18px_rgba(7,150,77,.15)] transition hover:bg-[#00613f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08783f] disabled:opacity-50";
 export const secondaryButtonClass = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#b9dcc8] bg-white px-4 text-xs font-extrabold text-[#08783f] transition hover:bg-[#f4faf6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08783f]";
@@ -28,6 +28,7 @@ export function formatDate(value: string, includeTime = false) {
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Jakarta",
     ...(includeTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   }).format(date);
 }

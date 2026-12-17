@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
+import { DesktopSideVisual } from "@/components/desktop-side-visual";
 import { FormFeedback } from "@/components/form-ui";
 import {
   resendEmailOtpAction,
@@ -31,16 +31,22 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
   );
   const [otpCode, setOtpCode] = useState("");
   const [timeLeft, setTimeLeft] = useState(300);
+  const [lastSubmitted, setLastSubmitted] = useState<"verify" | "resend">("verify");
   const statusState =
-    verifyState.status !== "idle" ? verifyState : resendState;
+    lastSubmitted === "resend" && resendState.status !== "idle"
+      ? resendState
+      : verifyState.status !== "idle"
+        ? verifyState
+        : resendState;
+  const hasTimeLeft = timeLeft > 0;
 
   useEffect(() => {
-    if (timeLeft <= 0) return;
+    if (!hasTimeLeft) return;
     const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
     }, 1000);
     return () => clearInterval(timer);
-  }, [timeLeft]);
+  }, [hasTimeLeft]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -49,6 +55,7 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
   };
 
   const resetOtpEntry = () => {
+    setLastSubmitted("resend");
     setTimeLeft(300);
     setOtpCode("");
   };
@@ -57,13 +64,9 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
     <div className="form-page flex min-h-screen items-center justify-center bg-[#f8faf7] p-3 sm:p-4 lg:p-5">
       <div className="form-shell flex w-full max-w-5xl flex-col overflow-hidden rounded-[2rem] border border-[#e6eee9] bg-white shadow-xl shadow-emerald-950/5 sm:rounded-[2.25rem] lg:flex-row lg:min-h-[560px]">
         <div className="form-visual relative hidden items-center justify-center border-r border-[#e6eee9] bg-[#f4f8f5] lg:flex lg:w-1/2">
-          <Image
+          <DesktopSideVisual
             src="/auth/login-bg.png"
             alt="Satu Platform, Bersama UMKM Maju"
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
           />
         </div>
 
@@ -95,7 +98,11 @@ export function VerifyEmailForm({ email }: VerifyEmailFormProps) {
               </FormFeedback>
             )}
 
-            <form action={verifyAction} className="space-y-4">
+            <form
+              action={verifyAction}
+              onSubmit={() => setLastSubmitted("verify")}
+              className="space-y-4"
+            >
               <input type="hidden" name="email" value={email} />
               <input
                 name="token"

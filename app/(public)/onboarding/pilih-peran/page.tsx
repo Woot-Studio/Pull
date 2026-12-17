@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { FormFeedback } from "@/components/form-ui";
+import { StepDots } from "@/components/step-dots";
 import pekerjaImage from "@/public/onboarding/roles/pekerja.png";
 import supplierImage from "@/public/onboarding/roles/supplier.png";
 import umkmImage from "@/public/onboarding/roles/umkm.png";
@@ -39,21 +40,6 @@ const ROLES = [
   },
 
 ];
-
-function StepDots({ currentStep }: { currentStep: number }) {
-  return (
-    <div className="flex items-center justify-center gap-5" aria-hidden="true">
-      {[1, 2, 3, 4].map((step) => (
-        <span
-          key={step}
-          className={`h-3 w-3 rounded-full transition-colors ${
-            step === currentStep ? "bg-[#11944f]" : "bg-[#dfeee4]"
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
 
 export default function PilihPeranPage() {
   const [state, formAction, isPending] = useActionState(

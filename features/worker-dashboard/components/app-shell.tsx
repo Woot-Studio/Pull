@@ -198,12 +198,12 @@ function MobileMoreSheet({ workspace, onClose }: { workspace: WorkerWorkspace; o
   return (
     <div className="fixed inset-0 z-50 md:hidden">
       <button type="button" className="absolute inset-0 bg-pull-950/40 backdrop-blur-sm" onClick={onClose} aria-label="Tutup menu" />
-      <section className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-24px_70px_rgba(12,38,28,.2)]">
+      <section role="dialog" aria-modal="true" aria-labelledby="worker-mobile-more-title" className="absolute inset-x-0 bottom-0 rounded-t-[28px] bg-white px-4 pb-[calc(20px+env(safe-area-inset-bottom))] pt-4 shadow-[0_-24px_70px_rgba(12,38,28,.2)]">
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-pull-200" />
         <div className="mb-4 flex items-center gap-3 rounded-[18px] bg-pull-50 p-3">
           <span className="grid size-10 place-items-center rounded-full bg-[#08783f] text-xs font-extrabold text-white">{profile?.displayName?.slice(0, 1) || 'P'}</span>
-          <span className="min-w-0 flex-1"><strong className="block truncate text-xs text-pull-900">{profile?.displayName || 'Pekerja Pull'}</strong><span className="mt-1 block text-[9px] font-semibold text-pull-500">Level verifikasi {profile?.verificationLevel ?? 0}/2</span></span>
-          <button type="button" onClick={onClose} className="icon-button size-9" aria-label="Tutup menu"><X size={16} /></button>
+          <span className="min-w-0 flex-1"><strong id="worker-mobile-more-title" className="block truncate text-xs text-pull-900">{profile?.displayName || 'Pekerja Pull'}</strong><span className="mt-1 block text-[10px] font-semibold text-pull-500">Level verifikasi {profile?.verificationLevel ?? 0}/2</span></span>
+          <button type="button" onClick={onClose} className="icon-button size-10" aria-label="Tutup menu"><X size={16} /></button>
         </div>
         <nav className="grid grid-cols-2 gap-2" aria-label="Menu lainnya">
           {[
@@ -226,10 +226,27 @@ export function WorkerAppShell({ workspace, children }: { workspace: WorkerWorks
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname])
 
+  useEffect(() => {
+    if (!tabletOpen && !mobileMoreOpen) return
+    const previousOverflow = document.body.style.overflow
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTabletOpen(false)
+        setMobileMoreOpen(false)
+      }
+    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [tabletOpen, mobileMoreOpen])
+
   return (
     <div className="worker-dashboard min-h-screen bg-[#f6f8f5] text-pull-950">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 bg-gradient-to-b from-[#00613f] via-[#005235] to-[#003f29] lg:block"><Sidebar workspace={workspace} /></aside>
-      {tabletOpen ? <div className="fixed inset-0 z-50 hidden md:block lg:hidden"><button type="button" className="absolute inset-0 bg-pull-950/35 backdrop-blur-sm" onClick={() => setTabletOpen(false)} aria-label="Tutup navigasi" /><aside className="relative h-full w-56 bg-gradient-to-b from-[#00613f] via-[#005235] to-[#003f29] shadow-2xl"><button type="button" onClick={() => setTabletOpen(false)} className="icon-button absolute right-3 top-4 z-10" aria-label="Tutup navigasi"><X size={18} /></button><Sidebar workspace={workspace} onNavigate={() => setTabletOpen(false)} /></aside></div> : null}
+      {tabletOpen ? <div className="fixed inset-0 z-50 hidden md:block lg:hidden"><button type="button" className="absolute inset-0 bg-pull-950/35 backdrop-blur-sm" onClick={() => setTabletOpen(false)} aria-label="Tutup navigasi" /><aside role="dialog" aria-modal="true" aria-label="Navigasi pekerja" className="relative h-full w-56 bg-gradient-to-b from-[#00613f] via-[#005235] to-[#003f29] shadow-2xl"><button type="button" onClick={() => setTabletOpen(false)} className="icon-button absolute right-3 top-4 z-10" aria-label="Tutup navigasi"><X size={18} /></button><Sidebar workspace={workspace} onNavigate={() => setTabletOpen(false)} /></aside></div> : null}
       {mobileMoreOpen ? <MobileMoreSheet workspace={workspace} onClose={() => setMobileMoreOpen(false)} /> : null}
       <div className="lg:pl-56">
         <Topbar workspace={workspace} onOpenMenu={() => setTabletOpen(true)} />

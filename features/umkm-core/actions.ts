@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 import { createClient } from "@/lib/supabase/server";
 import { isCoreSetupError, type SupabaseErrorLike } from "./errors";
 
@@ -398,8 +398,8 @@ export async function upsertBusinessProfileAction(formData: FormData) {
   const address = text(formData, "address");
   const district = text(formData, "district");
   const whatsapp = text(formData, "whatsapp");
-  const logo = urlField(text(formData, "logoUrl"), ["http:", "https:"]);
-  const cover = urlField(text(formData, "coverUrl"), ["http:", "https:"]);
+  const logo = urlField(text(formData, "logoUrl"), ["https:"]);
+  const cover = urlField(text(formData, "coverUrl"), ["https:"]);
   const website = urlField(text(formData, "websiteUrl"), ["https:"]);
   const latitude = numberField(formData, "latitude", true);
   const longitude = numberField(formData, "longitude", true);
@@ -468,7 +468,7 @@ export async function upsertBusinessProductAction(formData: FormData) {
   const unit = text(formData, "unit");
   const description = text(formData, "description");
   const price = numberField(formData, "price");
-  const image = urlField(text(formData, "imageUrl"), ["http:", "https:"]);
+  const image = urlField(text(formData, "imageUrl"), ["https:"]);
 
   if (
     (targetProductRaw.length > 0 && !targetProductId) ||

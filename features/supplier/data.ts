@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 import { createClient } from "@/lib/supabase/server";
 import {
   emptySupplierWorkspace,

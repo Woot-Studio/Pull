@@ -1,18 +1,20 @@
 import "server-only";
 
 import { headers } from "next/headers";
+import { extractClientAddress } from "@/lib/security/client-address";
+import { getServerHashSecret } from "@/lib/security/server-secret";
 import { deriveViewerKey } from "@/lib/security/viewer-key";
 
 /**
- * Viewer key for the current request (see deriveViewerKey). Vercel sets
- * x-forwarded-for; without a configured secret the key still deduplicates but
- * is only as strong as the fallback, so set VIEWER_HASH_SECRET in production.
+ * Viewer key for the current request (see deriveViewerKey). Set
+ * VIEWER_HASH_SECRET in production so keys remain deterministic across
+ * serverless instances.
  */
 export async function getRequestViewerKey() {
   const requestHeaders = await headers();
   return deriveViewerKey({
-    address: requestHeaders.get("x-forwarded-for") ?? requestHeaders.get("x-real-ip"),
+    address: extractClientAddress(requestHeaders),
     userAgent: requestHeaders.get("user-agent"),
-    secret: process.env.VIEWER_HASH_SECRET || process.env.CRON_SECRET || "pull-viewer-key",
+    secret: getServerHashSecret("viewer-key"),
   });
 }

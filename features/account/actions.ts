@@ -25,7 +25,11 @@ export async function deleteAccountAction(formData: FormData) {
     redirect(`${returnTo}?account=confirm`);
   }
 
-  const { user } = await requireUser();
+  const { role, user } = await requireUser();
+  if (role === "admin") {
+    redirect(`${returnTo}?account=admin`);
+  }
+
   const supabase = await createClient();
 
   const blocker = await supabase.rpc("get_account_deletion_blocker");
@@ -43,7 +47,7 @@ export async function deleteAccountAction(formData: FormData) {
   const deletion = await supabase.rpc("delete_current_account");
   if (deletion.error) {
     const hint = deletion.error.hint;
-    redirect(`${returnTo}?account=${hint === "open-orders" || hint === "open-jobs" || hint === "open-pools" ? hint : "failed"}`);
+    redirect(`${returnTo}?account=${hint === "admin" || hint === "open-orders" || hint === "open-jobs" || hint === "open-pools" ? hint : "failed"}`);
   }
 
   // Anonymised accounts keep their auth record for the counterparties' order

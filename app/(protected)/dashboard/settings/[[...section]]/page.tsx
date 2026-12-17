@@ -1,5 +1,4 @@
-import { resolveUmkmDashboardUser } from "@/features/dashboard/data/resolve-umkm-dashboard-user";
-import { DeleteAccountSection } from "@/features/account/delete-account-section";
+import { getUmkmSettingsData } from "@/features/dashboard/data/get-umkm-settings";
 import { UmkmSettingsPage } from "@/features/dashboard/pages/umkm-settings-page";
 
 export default async function SettingsPage({
@@ -7,20 +6,21 @@ export default async function SettingsPage({
   searchParams,
 }: {
   params: Promise<{ section?: string[] }>;
-  searchParams: Promise<{ account?: string | string[] }>;
+  searchParams: Promise<{ account?: string | string[]; result?: string | string[] }>;
 }) {
-  const [{ section }, query, dashboardUser] = await Promise.all([
+  const [{ section }, query, settingsData] = await Promise.all([
     params,
     searchParams,
-    resolveUmkmDashboardUser(),
+    getUmkmSettingsData(),
   ]);
+  const result = Array.isArray(query.result) ? query.result[0] : query.result;
 
   return (
-    <>
-      <UmkmSettingsPage {...dashboardUser} section={section?.[0] ?? "profile"} />
-      <div className="mx-auto max-w-[1540px] px-4 pb-10 sm:px-6 xl:px-8">
-        <DeleteAccountSection returnTo="/dashboard/settings" status={query.account} />
-      </div>
-    </>
+    <UmkmSettingsPage
+      {...settingsData}
+      accountStatus={query.account}
+      result={result}
+      section={section?.[0] ?? "profile"}
+    />
   );
 }

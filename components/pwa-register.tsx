@@ -121,7 +121,22 @@ export function PwaRegister() {
     }
   };
 
-  if (isShowcase || (!installPrompt && !showIOSInstructions)) return null;
+  const isVisible = !isShowcase && Boolean(installPrompt || showIOSInstructions);
+
+  useEffect(() => {
+    if (!isVisible) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        rememberDismissal();
+        setInstallPrompt(null);
+        setShowIOSInstructions(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isVisible]);
+
+  if (!isVisible) return null;
 
   return (
     <aside
@@ -136,7 +151,7 @@ export function PwaRegister() {
           <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-pull-500">Akses lebih cepat</p>
           <h2 id="pwa-install-title" className="mt-1 text-base font-extrabold">Pasang Pull di ponsel</h2>
         </div>
-        <button type="button" onClick={dismiss} className="grid size-9 shrink-0 place-items-center rounded-xl text-pull-500 transition hover:bg-[#f0f6f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08783f]" aria-label="Tutup penawaran instalasi">
+        <button type="button" onClick={dismiss} className="grid size-11 shrink-0 place-items-center rounded-xl text-pull-500 transition hover:bg-[#f0f6f2] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#08783f]" aria-label="Tutup penawaran instalasi">
           <X className="size-4" />
         </button>
       </div>

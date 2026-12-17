@@ -61,7 +61,7 @@ export default async function AdminMetricsPage({
           <form method="get" className="grid min-w-52 gap-1.5 text-[10px] font-extrabold uppercase tracking-[0.1em] text-[#688078]">
             <label htmlFor="metrics-range">Periode transaksi</label>
             <div className="flex gap-2">
-              <select id="metrics-range" name="range" defaultValue={String(periodDays)} className="h-11 flex-1 rounded-xl border border-[#d7e3dc] bg-white px-3 text-xs font-extrabold normal-case tracking-normal outline-none">
+              <select id="metrics-range" name="range" defaultValue={String(periodDays)} className="h-11 flex-1 rounded-xl border border-[#d7e3dc] bg-white px-3 text-base font-extrabold normal-case tracking-normal outline-none sm:text-xs">
                 <option value="7">7 hari</option>
                 <option value="30">30 hari</option>
                 <option value="90">90 hari</option>

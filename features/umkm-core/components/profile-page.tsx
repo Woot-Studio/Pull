@@ -33,7 +33,7 @@ function ProductFields({ product }: { product?: BusinessProduct }) {
       <Field label="Kategori *"><input className={inputClass} defaultValue={product?.category} maxLength={80} minLength={2} name="category" required /></Field>
       <Field label="Satuan *"><input className={inputClass} defaultValue={product?.unit} maxLength={30} name="unit" placeholder="pcs, kg, paket" required /></Field>
       <Field label="Harga *"><input className={inputClass} defaultValue={product?.price} min="0" name="price" required step="0.01" type="number" /></Field>
-      <Field className="sm:col-span-2" label="URL gambar" hint="Gunakan URL HTTP atau HTTPS yang dapat diakses publik."><input className={inputClass} defaultValue={product?.imageUrl ?? ""} name="imageUrl" type="url" /></Field>
+      <Field className="sm:col-span-2" label="URL gambar" hint="Gunakan URL HTTPS yang dapat diakses publik."><input className={inputClass} defaultValue={product?.imageUrl ?? ""} name="imageUrl" type="url" /></Field>
       <Field className="sm:col-span-2" label="Deskripsi"><textarea className={textareaClass} defaultValue={product?.description ?? ""} maxLength={1000} name="description" /></Field>
       <label className="sm:col-span-2 flex items-center gap-3 rounded-xl border border-[#dce7e1] bg-[#f8fbf9] p-3 text-xs font-bold text-[#315b4c]">
         <input className="h-4 w-4 accent-[#087447]" defaultChecked={product?.isActive ?? true} name="isActive" type="checkbox" />
@@ -108,7 +108,7 @@ export function ProfilePageView({
                   </div>
                 </div>
                 {workspace.profile.storefrontEnabled ? (
-                  <Link className={secondaryButtonClass} href={`/umkm/${workspace.profile.publicSlug}`} target="_blank">Lihat profil publik <ExternalLink className="ml-2 h-4 w-4" /></Link>
+                  <Link className={secondaryButtonClass} href={`/umkm/${workspace.profile.publicSlug}`} rel="noopener noreferrer" target="_blank">Lihat profil publik <ExternalLink className="ml-2 h-4 w-4" /></Link>
                 ) : (
                   <p className="rounded-xl bg-[#fff7e8] px-3 py-2 text-[10px] font-bold text-[#76581c]">Aktifkan storefront agar profil publik dapat dibuka.</p>
                 )}

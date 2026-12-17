@@ -26,22 +26,29 @@ const userIcon = L.divIcon({
 function MapController({
   items,
   focusRequest,
+  hasUserPosition,
   userPosition,
 }: {
   items: PullMapItem[];
   focusRequest: number;
+  hasUserPosition: boolean;
   userPosition: [number, number];
 }) {
   const map = useMap();
 
   useEffect(() => {
-    const positions = [userPosition, ...items.map((item) => item.coordinates)];
+    const itemPositions = items.map((item) => item.coordinates);
+    const positions = hasUserPosition
+      ? [userPosition, ...itemPositions]
+      : itemPositions.length > 0
+        ? itemPositions
+        : [userPosition];
     if (positions.length > 1) {
       map.fitBounds(L.latLngBounds(positions), { padding: [44, 44], maxZoom: 13 });
     } else {
-      map.setView(userPosition, 13);
+      map.setView(positions[0], 13);
     }
-  }, [items, map, userPosition]);
+  }, [hasUserPosition, items, map, userPosition]);
 
   useEffect(() => {
     if (focusRequest) map.flyTo(userPosition, 14, { duration: 0.7 });
@@ -81,7 +88,7 @@ export default function PullMapInner({
       center={SOLO_CENTER}
       zoom={13}
       scrollWheelZoom
-      className="h-full min-h-[620px] w-full"
+      className="h-full min-h-[340px] sm:min-h-[460px] lg:min-h-[520px] w-full"
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -122,7 +129,12 @@ export default function PullMapInner({
           </Popup>
         </Marker>
       ))}
-      <MapController items={items} focusRequest={focusRequest} userPosition={userPosition} />
+      <MapController
+        items={items}
+        focusRequest={focusRequest}
+        hasUserPosition={hasUserPosition}
+        userPosition={userPosition}
+      />
     </MapContainer>
   );
 }

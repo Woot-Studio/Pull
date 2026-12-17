@@ -9,6 +9,7 @@ import {
   Filter,
   ShieldCheck,
   UserRound,
+  UsersRound,
   type LucideIcon,
 } from "lucide-react";
 import { UmkmDashboardShell } from "@/features/dashboard/components/umkm-dashboard-shell";
@@ -16,7 +17,7 @@ import type { RoleActivityItem } from "@/features/dashboard/data/get-role-dashbo
 
 type ActivityCategory = RoleActivityItem["category"] | "Semua";
 
-const filters: ActivityCategory[] = ["Semua", "Lowongan", "Profil", "Keamanan", "Akun"];
+const filters: ActivityCategory[] = ["Semua", "Lowongan", "Pool", "Profil", "Keamanan", "Akun"];
 
 const iconByName: Record<RoleActivityItem["icon"], LucideIcon> = {
   badge: BadgeCheck,
@@ -48,11 +49,15 @@ export function UmkmActivityPage({
   ownerName,
   businessName,
   profileCompletion,
+  verificationLevel,
+  whatsappVerified,
   activities,
 }: {
   ownerName: string;
   businessName: string;
   profileCompletion: number;
+  verificationLevel?: number;
+  whatsappVerified?: boolean;
   activities: RoleActivityItem[];
 }) {
   const [activeFilter, setActiveFilter] = useState<ActivityCategory>("Semua");
@@ -62,12 +67,18 @@ export function UmkmActivityPage({
   );
 
   return (
-    <UmkmDashboardShell ownerName={ownerName} businessName={businessName} profileCompletion={profileCompletion}>
+    <UmkmDashboardShell
+      ownerName={ownerName}
+      businessName={businessName}
+      profileCompletion={profileCompletion}
+      verificationLevel={verificationLevel}
+      whatsappVerified={whatsappVerified}
+    >
       <section className="rounded-[20px] border border-[#dce5e0] bg-white p-5 shadow-[0_8px_26px_rgba(16,66,45,.025)] sm:p-7">
         <div className="flex flex-wrap gap-2">
           {filters.map((filter) => {
             const isActive = activeFilter === filter;
-            const Icon = filter === "Lowongan" ? BriefcaseBusiness : filter === "Profil" ? UserRound : filter === "Keamanan" ? ShieldCheck : filter === "Akun" ? CheckCircle2 : Filter;
+            const Icon = filter === "Lowongan" ? BriefcaseBusiness : filter === "Pool" ? UsersRound : filter === "Profil" ? UserRound : filter === "Keamanan" ? ShieldCheck : filter === "Akun" ? CheckCircle2 : Filter;
             return (
               <button key={filter} type="button" onClick={() => setActiveFilter(filter)} className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-[11px] font-extrabold transition ${isActive ? "bg-[#08783f] text-white shadow-sm" : "border border-[#dce5e0] bg-white text-[#52645c] hover:bg-[#f7faf8] hover:text-[#08783f]"}`}>
                 <Icon className="h-3.5 w-3.5" /> {filter}

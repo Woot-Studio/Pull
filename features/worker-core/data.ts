@@ -85,6 +85,108 @@ const AVAILABILITY = new Set<WorkerPreferences["availability"]>([
 const RADII = new Set<WorkerPreferences["radiusKm"]>([3, 5, 10, 20, 50]);
 
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function asString(value: unknown, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function asNullableString(value: unknown) {
+  return typeof value === "string" ? value : null;
+}
+
+function asNumberOrString(value: unknown): number | string | null {
+  return typeof value === "number" || typeof value === "string" ? value : null;
+}
+
+function parseOwner(value: unknown): OwnerRow | OwnerRow[] | null {
+  if (Array.isArray(value)) {
+    return value.filter(isRecord).map((row) => ({
+      business_name: asNullableString(row.business_name),
+      display_name: asNullableString(row.display_name),
+    }));
+  }
+  if (isRecord(value)) {
+    return {
+      business_name: asNullableString(value.business_name),
+      display_name: asNullableString(value.display_name),
+    };
+  }
+  return null;
+}
+
+function parseRawJob(value: unknown): RawJob | null {
+  if (!isRecord(value) || typeof value.id !== "string") return null;
+  return {
+    id: value.id,
+    title: asString(value.title),
+    description: asString(value.description),
+    category: asNullableString(value.category),
+    district: asNullableString(value.district),
+    wage_amount: asNumberOrString(value.wage_amount),
+    wage_unit: asNullableString(value.wage_unit),
+    duration_days: typeof value.duration_days === "number" ? value.duration_days : null,
+    start_date: asNullableString(value.start_date),
+    end_date: asNullableString(value.end_date),
+    hours_per_day: asNumberOrString(value.hours_per_day),
+    quota: typeof value.quota === "number" ? value.quota : Number(value.quota) || 1,
+    requirements: asNullableString(value.requirements),
+    created_at: asString(value.created_at),
+    owner: parseOwner(value.owner),
+    owner_name: asNullableString(value.owner_name),
+    owner_verified: typeof value.owner_verified === "boolean" ? value.owner_verified : undefined,
+    latitude: asNumberOrString(value.latitude),
+    longitude: asNumberOrString(value.longitude),
+  };
+}
+
+function parseRawJobs(value: unknown): RawJob[] {
+  if (!Array.isArray(value)) return [];
+  return value.map(parseRawJob).filter((job): job is RawJob => job !== null);
+}
+
+function parseRawApplications(value: unknown): RawApplication[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((entry): RawApplication | null => {
+      if (!isRecord(entry) || typeof entry.id !== "string") return null;
+      const rawJobField = entry.job;
+      const job = Array.isArray(rawJobField)
+        ? parseRawJobs(rawJobField)
+        : parseRawJob(rawJobField);
+      return {
+        id: entry.id,
+        job_id: asString(entry.job_id),
+        message: asString(entry.message),
+        status: asString(entry.status),
+        created_at: asString(entry.created_at),
+        updated_at: asString(entry.updated_at),
+        owner_confirmed_at: asNullableString(entry.owner_confirmed_at),
+        worker_confirmed_at: asNullableString(entry.worker_confirmed_at),
+        completed_at: asNullableString(entry.completed_at),
+        job,
+      };
+    })
+    .filter((application): application is RawApplication => application !== null);
+}
+
+function parseRawNotifications(value: unknown): RawNotification[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter(isRecord)
+    .filter((row) => typeof row.id === "string")
+    .map((row) => ({
+      id: asString(row.id),
+      notification_type: asString(row.notification_type, "system"),
+      title: asString(row.title),
+      body: asString(row.body),
+      read_at: asNullableString(row.read_at),
+      created_at: asString(row.created_at),
+    }));
+}
+
 function one<T>(value: T | T[] | null | undefined): T | null {
   return Array.isArray(value) ? value[0] ?? null : value ?? null;
 }
@@ -270,8 +372,8 @@ export async function getWorkerWorkspace(filters: WorkerFilters): Promise<Worker
     return emptyWorkspace({ setup: false, message: "Profil pekerja tidak ditemukan untuk akun ini." });
   }
 
-  const rawJobs = (jobsResult.data ?? []) as unknown as RawJob[];
-  const rawApplications = (applicationsResult.data ?? []) as unknown as RawApplication[];
+  const rawJobs = parseRawJobs(jobsResult.data);
+  const rawApplications = parseRawApplications(applicationsResult.data);
   const ratingRows = (rows: typeof givenRatingsResult.data): WorkerRating[] =>
     (rows ?? []).map((row) => ({
       id: row.id,
@@ -304,7 +406,7 @@ export async function getWorkerWorkspace(filters: WorkerFilters): Promise<Worker
     applicationId: row.job_application_id,
     createdAt: row.created_at,
   }));
-  const notificationRows = (notificationsResult.data ?? []) as RawNotification[];
+  const notificationRows = parseRawNotifications(notificationsResult.data);
   const notifications: WorkerNotification[] = notificationRows.map((row: RawNotification) => ({
     id: row.id,
     type: row.notification_type,

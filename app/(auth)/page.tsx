@@ -6,7 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { AuthSlideshow } from "@/components/auth-slideshow";
 import { FormFeedback, FormLabel } from "@/components/form-ui";
-import { useClientMounted } from "@/components/use-client-mounted";
 import {
   signInAction,
   type AuthActionState,
@@ -26,8 +25,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
-  const isMounted = useClientMounted();
-  const accountDeleted = useSearchParams()?.get("account") === "deleted";
+  const searchParams = useSearchParams();
+  const accountDeleted = searchParams?.get("account") === "deleted";
+  const authError = searchParams?.get("auth_error");
 
   return (
     <div className="form-page flex min-h-screen items-center justify-center bg-[#f8faf7] p-3 sm:p-4 lg:p-5">
@@ -57,14 +57,20 @@ export default function LoginPage() {
               <FormFeedback status="success">Akun Anda telah dihapus.</FormFeedback>
             ) : null}
 
+            {authError === "confirm" ? (
+              <FormFeedback status="error">
+                Tautan verifikasi tidak valid atau sudah kedaluwarsa. Silakan minta kode atau tautan baru.
+              </FormFeedback>
+            ) : null}
+
             {/* Login Form */}
-            {isMounted ? (
-              <form
-                action={formAction}
-                className="space-y-4"
-                data-lpignore="true"
-                data-form-type="other"
-              >
+            <form
+              action={formAction}
+              className="space-y-4"
+              data-lpignore="true"
+              data-form-type="other"
+              suppressHydrationWarning
+            >
 
               {/* Email Field */}
               <div className="form-field space-y-1.5">
@@ -138,15 +144,7 @@ export default function LoginPage() {
                 {isPending ? "Memproses..." : "Masuk"}
               </button>
 
-              </form>
-            ) : (
-              <div className="space-y-4" aria-hidden="true">
-                <div className="h-18.5" />
-                <div className="h-18.5" />
-                <div className="h-5" />
-                <div className="h-12" />
-              </div>
-            )}
+            </form>
 
             {/* Footer Links */}
             <div className="text-center text-xs font-semibold text-[#36544a]">

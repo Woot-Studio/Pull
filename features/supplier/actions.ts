@@ -3,7 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 import { KYC_BUCKET, inspectKycFile, safeKycFileName } from "@/lib/kyc/document-file";
 import { createClient } from "@/lib/supabase/server";
 import { supplierTargetDiscountDescription } from "@/features/supplier/workspace";

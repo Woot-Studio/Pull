@@ -3,7 +3,7 @@ import { UmkmDashboardShell } from "@/features/dashboard/components/umkm-dashboa
 import type { DashboardIdentity } from "../types";
 
 export const inputClass =
-  "h-11 w-full rounded-xl border border-[#d8e4dd] bg-white px-3.5 text-sm font-medium text-[#17362a] outline-none transition placeholder:text-[#96a49e] focus:border-[#16864c] focus:ring-4 focus:ring-[#16864c]/10";
+  "h-11 w-full rounded-xl border border-[#d8e4dd] bg-white px-3.5 text-base font-medium text-[#17362a] outline-none transition placeholder:text-[#96a49e] focus:border-[#16864c] focus:ring-4 focus:ring-[#16864c]/10 sm:text-sm";
 
 export const textareaClass = `${inputClass} min-h-24 resize-y py-3 leading-6`;
 
@@ -25,6 +25,8 @@ export function DashboardFrame({
       businessName={identity.businessName}
       ownerName={identity.ownerName}
       profileCompletion={identity.profileCompletion}
+      verificationLevel={identity.verificationLevel}
+      whatsappVerified={identity.whatsappVerified}
     >
       {children}
     </UmkmDashboardShell>

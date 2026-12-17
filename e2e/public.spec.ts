@@ -26,9 +26,28 @@ test("login and registration fit the viewport and expose the account controls", 
   await expect(page.getByRole("button", { name: "Masuk", exact: true })).toBeVisible();
   await page.locator('a[href="/register"]').click();
   await expect(page.locator('[name="fullName"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: "Daftar", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Daftar", exact: true }).click();
   await expect(page.locator('input:invalid').first()).toBeFocused();
+});
+
+test("expired confirmation redirect surfaces an accessible error banner without overflow or console errors", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+
+  await page.goto("/?auth_error=confirm");
+  await expect(page.getByText(/Tautan verifikasi tidak valid atau sudah kedaluwarsa/i)).toBeVisible();
+
+  for (const size of [
+    { width: 360, height: 800 },
+    { width: 768, height: 1024 },
+    { width: 1280, height: 800 },
+  ]) {
+    await page.setViewportSize(size);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  expect(pageErrors).toEqual([]);
 });
 
 test("anonymous role routes return to the login form", async ({ page }) => {

@@ -3,20 +3,16 @@ import { PresenceHeartbeat } from "@/components/presence-heartbeat";
 import { RealtimeRefresh } from "@/components/realtime-refresh";
 import { requireUser } from "@/lib/auth/access";
 import { isPhoneVerificationEnabled } from "@/lib/env";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function ProtectedLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const access = await requireUser();
-  const supabase = await createClient();
-  const { data: verification } = await supabase
-    .from("profiles")
-    .select("verification_level,whatsapp_verified_at")
-    .eq("id", access.user.id)
-    .maybeSingle();
-  const needsPhoneVerification = isPhoneVerificationEnabled() && access.role !== "admin" && verification &&
-    (Number(verification.verification_level) < 1 || !verification.whatsapp_verified_at);
+  const needsPhoneVerification =
+    isPhoneVerificationEnabled() &&
+    access.role !== "admin" &&
+    access.profile !== null &&
+    (access.profile.verificationLevel < 1 || !access.profile.whatsappVerifiedAt);
 
   return (
     <>
