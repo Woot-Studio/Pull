@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { User } from "@supabase/supabase-js";
-import { requireRole } from "@/lib/auth/require-role";
+import { requireRole } from "@/lib/auth/access";
 import { getRequestViewerKey } from "@/lib/security/request-viewer-key";
 import { createClient } from "@/lib/supabase/server";
 import { isCoreSetupError, queryErrorMessage } from "./errors";
@@ -33,13 +33,6 @@ const LIST_LIMIT = 200;
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
-type BasicProfileRow = {
-  business_name: string | null;
-  display_name: string | null;
-  headline: string | null;
-  phone: string | null;
-};
-
 type ProtectedContext = {
   client: SupabaseClient;
   identity: DashboardIdentity;
@@ -66,7 +59,7 @@ function safeHttpUrl(value: unknown) {
   if (!text) return null;
   try {
     const url = new URL(text);
-    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password
+    return url.protocol === "https:" && !url.username && !url.password
       ? url.toString()
       : null;
   } catch {
@@ -75,38 +68,32 @@ function safeHttpUrl(value: unknown) {
 }
 
 async function getProtectedContext(): Promise<ProtectedContext> {
-  const { user } = await requireRole(["umkm"]);
+  const { profile, user } = await requireRole(["umkm"]);
   const client = await createClient();
-  const profileResult = await client
-    .from("profiles")
-    .select("display_name,business_name,headline,phone")
-    .eq("id", user.id)
-    .maybeSingle<BasicProfileRow>();
-  const profile = profileResult.data;
   const persistedFields = [
-    profile?.display_name,
-    profile?.business_name,
-    profile?.headline,
-    profile?.phone,
+    profile?.displayName ?? metadataString(user, "display_name") ?? metadataString(user, "full_name"),
+    profile?.businessName ?? metadataString(user, "business_name"),
+    profile?.headline ?? metadataString(user, "headline"),
+    profile?.phone ?? metadataString(user, "phone"),
   ];
 
   return {
     client,
     identity: {
       businessName:
-        optionalString(profile?.business_name) ??
+        profile?.businessName ??
         metadataString(user, "business_name") ??
         "Usaha Anda",
       ownerName:
-        optionalString(profile?.display_name) ??
+        profile?.displayName ??
         metadataString(user, "display_name") ??
         metadataString(user, "full_name") ??
         "Pemilik UMKM",
       profileCompletion: persistedFields.filter((field) => optionalString(field)).length * 25,
+      verificationLevel: profile?.verificationLevel ?? 0,
+      whatsappVerified: Boolean(profile?.whatsappVerifiedAt),
     },
-    identityError: profileResult.error
-      ? queryErrorMessage(profileResult.error, "Identitas dashboard")
-      : null,
+    identityError: null,
     userId: user.id,
   };
 }

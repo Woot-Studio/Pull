@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ShoppingBasket,
@@ -7,6 +6,8 @@ import {
   ShieldCheck,
   ArrowRight,
 } from "lucide-react";
+import { DesktopSideVisual } from "@/components/desktop-side-visual";
+import { StepDots } from "@/components/step-dots";
 
 const FEATURES = [
   {
@@ -31,31 +32,14 @@ const FEATURES = [
   },
 ];
 
-function StepDots({ currentStep }: { currentStep: number }) {
-  return (
-    <div className="flex items-center justify-center gap-5" aria-hidden="true">
-      {[1, 2, 3, 4].map((step) => (
-        <span
-          key={step}
-          className={`h-3 w-3 rounded-full transition-colors ${step === currentStep ? "bg-[#11944f]" : "bg-[#dfeee4]"
-            }`}
-        />
-      ))}
-    </div>
-  );
-}
-
 export default function OnboardingPage() {
   return (
     <div className="form-page flex min-h-screen items-center justify-center bg-[#f8faf7] p-3 sm:p-4 lg:p-5">
       <div className="form-shell flex w-full max-w-5xl flex-col overflow-hidden rounded-4xl border border-[#e6eee9] bg-white shadow-xl shadow-emerald-950/5 sm:rounded-[2.25rem] lg:flex-row lg:min-h-140">
         <div className="form-visual relative hidden items-center justify-center border-r border-[#e6eee9] bg-[#f4f8f5] lg:flex lg:w-1/2">
-          <Image
+          <DesktopSideVisual
             src="/onboarding/start-illustration-portrait.webp"
             alt="Pelaku UMKM dan pekerja terhubung melalui Pull"
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover object-center"
           />
         </div>

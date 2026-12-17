@@ -32,10 +32,12 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Skip build assets, files served from public/ (images, fonts, the service
-  // worker and manifest) and the prerendered pages: none needs a session
-  // refresh, and each match costs a Supabase Auth round trip for signed-in
-  // users. Backslashes are doubled so the regex receives `\.`.
+  // worker and manifest), the prerendered pages, and API routes that do not
+  // rely on middleware session refresh (cron endpoints authenticate with
+  // CRON_SECRET and /api/presence calls getUser() directly): each match costs
+  // a Supabase Auth round trip for signed-in users. Backslashes are doubled so
+  // the regex receives `\.`.
   matcher: [
-    "/((?!_next/static|_next/image|\\.well-known/|api/health$|(?:showcase|privacy|terms)/?$|(?:apple-)?icon(?:\\.(?:png|svg))?$|[^?]*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|txt|xml|js|webmanifest|woff2?)$).*)",
+    "/((?!_next/static|_next/image|\\.well-known/|api/(?:health|maintenance/retention|notifications/digest|presence)/?$|(?:showcase|privacy|terms)/?$|(?:apple-)?icon(?:\\.(?:png|svg))?$|[^?]*\\.(?:png|jpe?g|gif|webp|avif|svg|ico|txt|xml|js|webmanifest|woff2?)$).*)",
   ],
 };

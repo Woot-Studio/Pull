@@ -55,6 +55,18 @@ function authMessage(message?: string) {
     return RATE_LIMITED_MESSAGE;
   }
 
+  if (
+    normalized.includes("token has expired") ||
+    normalized.includes("otp") ||
+    (normalized.includes("token") && normalized.includes("invalid"))
+  ) {
+    return "Kode verifikasi tidak sesuai atau sudah kedaluwarsa.";
+  }
+
+  if (normalized.includes("different from the old password")) {
+    return "Kata sandi baru harus berbeda dari kata sandi sebelumnya.";
+  }
+
   if (normalized.includes("password") && (normalized.includes("weak") || normalized.includes("at least"))) {
     return "Kata sandi terlalu lemah. Gunakan minimal 8 karakter.";
   }
@@ -386,6 +398,16 @@ export async function updatePasswordAction(
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
+    const normalized = error.message?.toLowerCase() ?? "";
+    if (normalized.includes("different from the old password")) {
+      return {
+        status: "error",
+        message: "Kata sandi baru harus berbeda dari kata sandi sebelumnya.",
+      };
+    }
+    if (normalized.includes("rate limit") || normalized.includes("too many requests")) {
+      return rateLimited;
+    }
     return {
       status: "error",
       message:

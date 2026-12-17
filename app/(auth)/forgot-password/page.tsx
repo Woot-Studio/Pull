@@ -1,11 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Mail } from "lucide-react";
+import { DesktopSideVisual } from "@/components/desktop-side-visual";
 import { FormFeedback, FormHelper, FormLabel } from "@/components/form-ui";
-import { useClientMounted } from "@/components/use-client-mounted";
 import {
   requestPasswordResetAction,
   type AuthActionState,
@@ -22,7 +21,6 @@ export default function ForgotPasswordPage() {
     initialAuthState,
   );
   const [email, setEmail] = useState("");
-  const isMounted = useClientMounted();
 
   return (
     <div className="form-page flex min-h-screen items-center justify-center bg-[#f8faf7] p-3 sm:p-4 lg:p-5">
@@ -31,13 +29,9 @@ export default function ForgotPasswordPage() {
 
         {/* Left Side: Illustration Image (reusing the same image) */}
         <div className="form-visual relative hidden items-center justify-center border-r border-[#e6eee9] bg-[#f4f8f5] lg:flex lg:w-1/2">
-          <Image
+          <DesktopSideVisual
             src="/auth/login-bg.png"
             alt="Satu Platform, Bersama UMKM Maju"
-            fill
-            priority
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
           />
         </div>
 
@@ -56,13 +50,13 @@ export default function ForgotPasswordPage() {
             </div>
 
             {/* Forgot Password Form */}
-            {isMounted ? (
-              <form
-                action={formAction}
-                className="space-y-4"
-                data-lpignore="true"
-                data-form-type="other"
-              >
+            <form
+              action={formAction}
+              className="space-y-4"
+              data-lpignore="true"
+              data-form-type="other"
+              suppressHydrationWarning
+            >
 
               {/* Email Field */}
               <div className="form-field space-y-1.5">
@@ -104,12 +98,6 @@ export default function ForgotPasswordPage() {
               </button>
 
               </form>
-            ) : (
-              <div className="space-y-4" aria-hidden="true">
-                <div className="h-[98px]" />
-                <div className="h-12" />
-              </div>
-            )}
 
             {/* Back to Login (Light Ghost Link) */}
             <div className="pt-1 text-center">

@@ -2,6 +2,8 @@ import "server-only";
 
 import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
+import { extractClientAddress } from "@/lib/security/client-address";
+import { getServerHashSecret } from "@/lib/security/server-secret";
 import { createClient } from "@/lib/supabase/server";
 
 export type RateLimitedAction = "sign-in" | "sign-up" | "password-reset" | "otp-verify" | "otp-resend";
@@ -37,9 +39,7 @@ const LIMITS: Record<RateLimitedAction, { account?: Limit; address: Limit }> = {
  */
 export async function allowAuthAttempt(action: RateLimitedAction, email?: string): Promise<boolean> {
   const requestHeaders = await headers();
-  const address = (requestHeaders.get("x-forwarded-for") ?? requestHeaders.get("x-real-ip") ?? "")
-    .split(",")[0]
-    ?.trim();
+  const address = extractClientAddress(requestHeaders);
   const account = email?.trim().toLowerCase();
   const limits = LIMITS[action];
 
@@ -48,7 +48,7 @@ export async function allowAuthAttempt(action: RateLimitedAction, email?: string
   if (address) checks.push({ subject: `address|${address}`, limit: limits.address });
   if (!checks.length) return true;
 
-  const secret = process.env.VIEWER_HASH_SECRET || process.env.CRON_SECRET || "pull-rate-limit";
+  const secret = getServerHashSecret("rate-limit");
   const supabase = await createClient();
   const results = await Promise.all(
     checks.map(async ({ subject, limit }) => {

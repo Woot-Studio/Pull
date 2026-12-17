@@ -10,7 +10,8 @@ import {
   Tag,
   User,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { StepDots } from "@/components/step-dots";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import successIllustration from "@/public/Profile(Selesai).png";
 import { completeOnboardingAction } from "@/features/onboarding/actions";
 import { createClient } from "@/lib/supabase/server";
@@ -45,21 +46,6 @@ function roleLabel(role: string) {
   }
 
   return "Pemilik UMKM";
-}
-
-function StepDots() {
-  return (
-    <div className="flex items-center justify-center gap-5" aria-hidden="true">
-      {[1, 2, 3, 4].map((step) => (
-        <span
-          key={step}
-          className={`h-3 w-3 rounded-full transition-colors ${
-            step === 4 ? "bg-[#11944f]" : "bg-[#dfeee4]"
-          }`}
-        />
-      ))}
-    </div>
-  );
 }
 
 function SummaryRow({
@@ -175,7 +161,7 @@ export default async function OnboardingSuccessPage({
     summaryItems.push({
       label: isSupplier ? "Kontak" : "WhatsApp",
       value: phone,
-      icon: <FaWhatsapp className="h-4 w-4" />,
+      icon: <WhatsAppIcon className="h-4 w-4" />,
     });
   }
 
@@ -229,10 +215,10 @@ export default async function OnboardingSuccessPage({
           </div>
 
           {finalizationError ? (
-            <p className="mt-3 rounded-lg border border-[#efc8c8] bg-[#fff3f3] px-3 py-2 text-center text-[11px] font-bold text-[#a63d49]">
+            <p role="alert" className="mt-3 rounded-lg border border-[#efc8c8] bg-[#fff3f3] px-3 py-2 text-center text-[11px] font-bold text-[#a63d49]">
               {finalizationError === "role"
-                ? "Peran lama sudah terkunci. Jalankan migration 013 lalu coba lagi."
-                : "Profil belum dapat difinalisasi. Coba lagi."}
+                ? "Peran akun sudah ditetapkan dan tidak dapat diubah ke peran lain."
+                : "Profil belum dapat difinalisasi. Silakan coba lagi."}
             </p>
           ) : null}
 
@@ -249,7 +235,7 @@ export default async function OnboardingSuccessPage({
           </form>
 
           <div className="mt-2.5 sm:mt-3 lg:mt-4">
-            <StepDots />
+            <StepDots currentStep={4} />
           </div>
         </div>
       </section>

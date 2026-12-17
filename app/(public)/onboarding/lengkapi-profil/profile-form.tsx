@@ -11,10 +11,11 @@ import {
   Tag,
   User,
 } from "lucide-react";
-import { FaWhatsapp } from "react-icons/fa";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { FormFeedback, FormHelper, FormLabel } from "@/components/form-ui";
 
 import { SkillPicker } from "@/components/skill-picker";
+import { StepDots } from "@/components/step-dots";
 import { WORKER_JOB_FIELDS } from "@/lib/worker-profile-options";
 import {
   saveProfileAction,
@@ -49,6 +50,7 @@ const SUPPLIER_PRODUCT_CATEGORIES = [
 ];
 
 type CompleteProfileFormProps = {
+  backHref?: string;
   defaultDisplayName?: string;
   defaultBusinessName?: string;
   defaultHeadline?: string;
@@ -57,21 +59,6 @@ type CompleteProfileFormProps = {
   defaultSkills?: string[];
   role?: string;
 };
-
-function StepDots({ currentStep }: { currentStep: number }) {
-  return (
-    <div className="flex items-center justify-center gap-5" aria-hidden="true">
-      {[1, 2, 3, 4].map((step) => (
-        <span
-          key={step}
-          className={`h-3 w-3 rounded-full transition-colors ${
-            step === currentStep ? "bg-[#11944f]" : "bg-[#dfeee4]"
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
 
 function FieldIcon({ children }: { children: React.ReactNode }) {
   return (
@@ -86,6 +73,7 @@ function ensureString(value: string | undefined) {
 }
 
 export function CompleteProfileForm({
+  backHref = "/onboarding/pilih-peran",
   defaultDisplayName,
   defaultBusinessName,
   defaultHeadline,
@@ -117,11 +105,15 @@ export function CompleteProfileForm({
   );
   const phoneDigits = phone.replace(/^0+/, "").replace(/\D/g, "");
   const phoneValue = phoneDigits ? `+62${phoneDigits}` : "";
-  const categoryOptions = isWorker
+  const baseCategoryOptions: readonly string[] = isWorker
     ? WORKER_JOB_FIELDS
     : isSupplier
       ? SUPPLIER_PRODUCT_CATEGORIES
       : BUSINESS_CATEGORIES;
+  const categoryOptions =
+    category && !baseCategoryOptions.includes(category)
+      ? [category, ...baseCategoryOptions]
+      : baseCategoryOptions;
 
   return (
     <div className="form-page profile-form-page flex min-h-screen justify-center bg-[#f8faf7] p-3 sm:p-4 lg:p-5">
@@ -287,7 +279,7 @@ export function CompleteProfileForm({
 
               <div className="grid grid-cols-[36px_1fr] items-start gap-3">
                 <FieldIcon>
-                  <FaWhatsapp className="h-5 w-5" />
+                  <WhatsAppIcon className="h-5 w-5" />
                 </FieldIcon>
                 <div className="form-field">
                   <FormLabel htmlFor="profile-phone" required>
@@ -329,7 +321,7 @@ export function CompleteProfileForm({
 
         <div className="form-action-row profile-form-actions mx-auto mt-5 flex w-full max-w-xl items-center justify-between gap-4">
           <Link
-            href="/onboarding/pilih-peran"
+            href={backHref}
             className="form-button form-button--secondary"
           >
             <ArrowLeft className="h-4 w-4" />
